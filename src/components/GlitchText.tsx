@@ -24,7 +24,7 @@ const GlitchText: React.FC<GlitchTextProps> = ({
   // Characters to use for glitch effect
   const glitchChars = '!<>-_\\/[]{}—=+*^?#________';
   
-  const applyGlitchEffect = () => {
+  const applyGlitchEffect = React.useCallback(() => {
     setIsGlitching(true);
     
     let iterations = 0;
@@ -34,12 +34,12 @@ const GlitchText: React.FC<GlitchTextProps> = ({
       setDisplayText(prev => 
         prev
           .split('')
-          .map((char, idx) => {
+          .map(() => {
             // Randomly decide whether to replace this character
             if (Math.random() < 0.3) {
               return glitchChars[Math.floor(Math.random() * glitchChars.length)];
             }
-            return char;
+            return text[Math.floor(Math.random() * text.length)];
           })
           .join('')
       );
@@ -55,7 +55,7 @@ const GlitchText: React.FC<GlitchTextProps> = ({
     }, glitchDuration / maxIterations);
     
     return () => clearInterval(interval);
-  };
+  }, [glitchDuration, text]);
   
   useEffect(() => {
     if (onHover) return;
@@ -66,13 +66,13 @@ const GlitchText: React.FC<GlitchTextProps> = ({
     }, glitchInterval);
     
     return () => clearInterval(timer);
-  }, [text, glitchInterval, glitchDuration, onHover]);
+  }, [text, glitchInterval, onHover, applyGlitchEffect]);
   
   useEffect(() => {
     if (onHover && hovered) {
       applyGlitchEffect();
     }
-  }, [hovered, onHover]);
+  }, [hovered, onHover, applyGlitchEffect]);
   
   return (
     <span 
